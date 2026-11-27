@@ -1,0 +1,394 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Sticky cinematic layouts. Keep the query identical to CINE in lib/motion/media.ts. */
+@custom-variant cine {
+  @media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+    &:where(.js *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-anton);
+  --font-serif: var(--font-instrument);
+  --color-primary-ink: var(--primary-ink);
+  --color-neon-pink: var(--neon-pink);
+  --color-neon-violet: var(--neon-violet);
+  --color-sunset: var(--sunset);
+  --color-lagoon: var(--lagoon);
+  --font-heading: var(--font-anton);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Light: sunlit editorial paper. Dark: neon night. */
+:root {
+  --background: #fbf4ee;
+  --foreground: #2b1236;
+  --card: #fffaf5;
+  --card-foreground: #2b1236;
+  --popover: #fffaf5;
+  --popover-foreground: #2b1236;
+  --primary: #d3136c;
+  --primary-foreground: #fffaf5;
+  --primary-ink: #b80f5e;
+  --secondary: #f3e0ee;
+  --secondary-foreground: #2b1236;
+  --muted: #f4e6ec;
+  --muted-foreground: #66496f;
+  --accent: #e9ddf7;
+  --accent-foreground: #2b1236;
+  --destructive: #c11f34;
+  --border: rgb(43 18 54 / 16%);
+  --input: rgb(43 18 54 / 22%);
+  --ring: #d3136c;
+  --neon-pink: #d3136c;
+  --neon-violet: #6b2fc4;
+  --sunset: #d9531e;
+  --lagoon: #087f8c;
+  --headline-gradient: linear-gradient(100deg, #c40f63 0%, #8a28b0 52%, #c8491a 100%);
+  --glow: 0 0 0 transparent;
+  --ambient-opacity: 0.35;
+  --grain-opacity: 0.05;
+  --radius: 0.25rem;
+  --chart-1: #d3136c;
+  --chart-2: #6b2fc4;
+  --chart-3: #d9531e;
+  --chart-4: #087f8c;
+  --chart-5: #66496f;
+  --sidebar: #fffaf5;
+  --sidebar-foreground: #2b1236;
+  --sidebar-primary: #d3136c;
+  --sidebar-primary-foreground: #fffaf5;
+  --sidebar-accent: #e9ddf7;
+  --sidebar-accent-foreground: #2b1236;
+  --sidebar-border: rgb(43 18 54 / 16%);
+  --sidebar-ring: #d3136c;
+}
+
+.dark {
+  --background: #0a0511;
+  --foreground: #f8eefc;
+  --card: #150a22;
+  --card-foreground: #f8eefc;
+  --popover: #150a22;
+  --popover-foreground: #f8eefc;
+  --primary: #ff3d9a;
+  --primary-foreground: #17030d;
+  --primary-ink: #ff6fb4;
+  --secondary: #23123a;
+  --secondary-foreground: #f8eefc;
+  --muted: #1b0f2b;
+  --muted-foreground: #bda9cc;
+  --accent: #2a1546;
+  --accent-foreground: #f8eefc;
+  --destructive: #ff6b7a;
+  --border: rgb(248 238 252 / 14%);
+  --input: rgb(248 238 252 / 20%);
+  --ring: #ff6fb4;
+  --neon-pink: #ff3d9a;
+  --neon-violet: #9b5cff;
+  --sunset: #ff8a4c;
+  --lagoon: #38d6d0;
+  --headline-gradient: linear-gradient(100deg, #ff4fa3 0%, #c26bff 52%, #ff9a5c 100%);
+  --glow: 0 0 28px rgb(255 61 154 / 45%);
+  --ambient-opacity: 0.55;
+  --grain-opacity: 0.09;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  section[tabindex="-1"]:focus {
+    outline: none;
+  }
+  ::selection {
+    background: var(--neon-pink);
+    color: #fff;
+  }
+}
+
+/* Text that sits directly on photography stays light in both themes.
+   A utility, so variants such as `cine:on-media` work. */
+@utility on-media {
+  color: #fff8fc;
+  text-shadow: 0 1px 18px rgb(8 2 14 / 70%);
+}
+
+@layer components {
+  .neon-text {
+    background-image: var(--headline-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .neon-rule {
+    background-image: var(--headline-gradient);
+  }
+  .kicker {
+    @apply flex items-center gap-3 text-xs font-medium tracking-[0.3em] uppercase text-primary-ink;
+  }
+  .kicker::before {
+    content: "";
+    width: 2.5rem;
+    height: 1px;
+    background: currentColor;
+  }
+  .display {
+    @apply font-display uppercase;
+    line-height: 0.92;
+    letter-spacing: 0.005em;
+  }
+  .icon-button {
+    @apply inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background/70 text-foreground transition-colors hover:border-primary hover:text-primary-ink;
+  }
+  .neon-button {
+    @apply inline-flex min-h-12 cursor-pointer items-center gap-3 rounded-full bg-primary px-7 text-xs font-semibold tracking-[0.22em] uppercase text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5;
+    box-shadow: var(--glow);
+  }
+  .skip-link {
+    @apply fixed top-3 left-3 z-[80] -translate-y-24 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground focus:translate-y-0;
+  }
+  .media-shade {
+    background: linear-gradient(to top, rgb(10 3 18 / 88%), rgb(10 3 18 / 35%) 45%, transparent 72%);
+  }
+
+  /* Film grain: one tiny inline noise tile, no image request. */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Slow coloured light, built from gradients rather than blur filters. */
+  .ambient {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    opacity: var(--ambient-opacity);
+    background:
+      radial-gradient(38% 34% at 22% 30%, var(--neon-pink), transparent 70%),
+      radial-gradient(40% 38% at 80% 24%, var(--neon-violet), transparent 70%),
+      radial-gradient(46% 30% at 55% 82%, var(--sunset), transparent 70%);
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .dark .ambient {
+    mix-blend-mode: screen;
+  }
+
+  .siren {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(50% 60% at 0% 20%, rgb(255 40 70 / 28%), transparent 70%);
+    animation: siren 5s ease-in-out infinite;
+  }
+  .siren + .siren {
+    background: radial-gradient(50% 60% at 100% 30%, rgb(50 100 255 / 30%), transparent 70%);
+    animation-delay: -2.5s;
+  }
+
+  .hero-in {
+    animation: rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--intro-delay) + var(--delay, 0s));
+  }
+  .hero-subject-in {
+    animation: surface 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--intro-delay) - 0.2s);
+  }
+  .scroll-cue {
+    animation: cue 2.2s ease-in-out infinite;
+  }
+
+  /* Start gate and films. Always dark, like a title screen. */
+  .boot {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #07030d;
+    color: #f8eefc;
+  }
+  /* Without JavaScript, or after the first visit, there is no gate. */
+  html:not(.js) .boot,
+  html[data-intro="seen"] .boot {
+    display: none;
+  }
+  /* The page and its hero entrance wait behind the boot sequence. */
+  html[data-booting] {
+    overflow: hidden;
+  }
+  html[data-booting] .hero-in,
+  html[data-booting] .hero-subject-in {
+    animation-play-state: paused;
+  }
+  :root {
+    --intro-delay: 0.2s;
+  }
+
+  .boot-button {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/30 bg-black/60 px-4 text-xs tracking-[0.15em] text-white uppercase hover:border-primary;
+  }
+  .chip {
+    @apply inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-xs tracking-[0.12em] uppercase hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground;
+  }
+
+  .phone-fab {
+    @apply fixed right-4 bottom-4 z-40 grid size-14 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground transition-transform hover:scale-110;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 35%);
+  }
+  .phone {
+    width: min(23rem, calc(100vw - 1rem));
+    height: min(46rem, calc(100dvh - 1rem));
+    max-height: none;
+    margin: auto 0.5rem 0.5rem auto;
+    padding: 0.5rem;
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: 2.7rem;
+    background: #050308;
+    box-shadow: 0 24px 80px rgb(0 0 0 / 55%);
+  }
+  .phone::backdrop {
+    background: rgb(5 2 10 / 70%);
+  }
+  .phone[open] {
+    animation: phone-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .equalizer {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+  }
+  .equalizer i {
+    width: 2px;
+    height: 100%;
+    background: currentColor;
+    transform-origin: bottom;
+    animation: equalize 0.9s ease-in-out infinite alternate;
+  }
+  .equalizer i:nth-child(2) { animation-delay: -0.55s; }
+  .equalizer i:nth-child(3) { animation-delay: -0.2s; }
+  .equalizer i:nth-child(4) { animation-delay: -0.75s; }
+
+  .chapter-menu[open] {
+    animation: menu-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html:has(.chapter-menu[open]) {
+    overflow: hidden;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(0.6em); }
+}
+@keyframes surface {
+  from { opacity: 0; transform: translateY(5%) scale(1.06); }
+}
+@keyframes drift {
+  to { transform: translate3d(5%, -4%, 0) scale(1.08); }
+}
+@keyframes siren {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+@keyframes cue {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+@keyframes equalize {
+  from { transform: scaleY(0.25); }
+}
+@keyframes phone-in {
+  from { opacity: 0; transform: translateY(3rem) scale(0.94); }
+}
+@keyframes menu-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+
+/* Theme changes cross-fade through the View Transitions API. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.55s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
