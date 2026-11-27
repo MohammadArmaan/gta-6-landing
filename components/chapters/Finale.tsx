@@ -2,6 +2,7 @@ import { ReplayButton } from "@/components/experience/ReplayButton";
 import { CinematicImage } from "@/components/media/CinematicImage";
 import { getChapterAssets } from "@/content/repository";
 import { modelCredit, officialLinks, socialLinks } from "@/content/story";
+import { site } from "@/lib/site";
 import { ChapterMark } from "./ChapterMark";
 
 export async function Finale() {
@@ -34,7 +35,15 @@ export async function Finale() {
 
       <footer className="border-t border-border px-5 py-14 sm:px-12">
         <p className="display text-center text-4xl">Credits</p>
-        <dl className="mx-auto mt-8 grid max-w-3xl gap-x-8 gap-y-4 text-sm sm:grid-cols-[12rem_1fr]">
+        <div className="mt-8 flex flex-col items-center gap-2 text-center">
+          <p className="text-xs tracking-[0.3em] text-muted-foreground uppercase">Designed &amp; developed by</p>
+          <p className="display neon-text text-5xl sm:text-7xl">{site.author.name}</p>
+          <a className="font-serif text-xl italic underline underline-offset-4" href={site.author.url} target="_blank" rel="author noopener">
+            {site.author.url.replace(/^https:\/\/|\/$/g, "")}
+          </a>
+        </div>
+
+        <dl className="mx-auto mt-10 grid max-w-3xl gap-x-8 gap-y-4 text-sm sm:grid-cols-[12rem_1fr]">
           <dt className="text-xs tracking-[0.25em] text-primary-ink uppercase sm:text-right">World &amp; imagery</dt>
           <dd>Grand Theft Auto VI promotional material © Rockstar Games / Take-Two Interactive.</dd>
           <dt className="text-xs tracking-[0.25em] text-primary-ink uppercase sm:text-right">3D model</dt>

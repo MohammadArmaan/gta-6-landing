@@ -156,6 +156,21 @@ const duo: Scene = ({ el, cine }) => {
   tl.to({}, { duration: 0.2 });
 };
 
+/** Silhouette first, identity second: one scrubbed reveal per cast member. */
+const suspects: Scene = ({ el }) => {
+  all(el, "[data-suspect]").forEach((card) => {
+    const tl = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: { trigger: card, start: "top 70%", end: "bottom bottom", scrub: 0.4 },
+    });
+    tl.fromTo(all(card, "[data-suspect-figure]"), { filter: "brightness(0)", scale: 1.12 }, { filter: "brightness(1)", scale: 1, duration: 0.55 }, 0.2)
+      .fromTo(all(card, "[data-suspect-backdrop]"), { opacity: 0.08 }, { opacity: 1, duration: 0.5 }, 0.3)
+      .fromTo(all(card, "[data-suspect-name]"), { opacity: 0, yPercent: 40 }, { opacity: 0.9, yPercent: 0, duration: 0.25 }, 0.55)
+      .fromTo(all(card, "[data-suspect-file]"), { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.25 }, 0.55)
+      .to({}, { duration: 0.35 });
+  });
+};
+
 const finale: Scene = ({ el }) => {
   gsap.fromTo(
     all(el, "[data-finale-media]"),
@@ -171,5 +186,6 @@ export const scenes: Record<string, Scene> = {
   filmstrip,
   jason,
   duo,
+  suspects,
   finale,
 };

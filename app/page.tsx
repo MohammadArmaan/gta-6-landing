@@ -15,7 +15,23 @@ import { SiteNav } from "@/components/nav/SiteNav";
 import { Phone } from "@/components/phone/Phone";
 import { chapters } from "@/content/chapters";
 import { getAssets } from "@/content/repository";
+import { site } from "@/lib/site";
 import type { ChapterId, CinematicAsset } from "@/content/types";
+
+/** Structured data so search engines know what this is and who made it. */
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.name,
+  alternateName: site.title,
+  url: `${site.url}/`,
+  description: site.description,
+  inLanguage: "en",
+  image: `${site.url}/opengraph-image.jpg`,
+  author: { "@type": "Person", name: site.author.name, url: site.author.url },
+  creator: { "@type": "Person", name: site.author.name, url: site.author.url },
+  about: { "@type": "VideoGame", name: "Grand Theft Auto VI" },
+};
 
 /** Which asset represents each chapter in the menu. */
 const previewSlot: Record<ChapterId, string> = {
@@ -41,6 +57,7 @@ export default async function Home() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Boot />
       <SmoothScroll />
       <SiteNav chapters={chapters} previews={previews} />

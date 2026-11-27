@@ -1,9 +1,10 @@
 "use client";
 
-import { Environment, Lightformer, useGLTF } from "@react-three/drei";
+import { Environment, Lightformer, MeshReflectorMaterial, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { CanvasTexture, Color, MathUtils, Mesh, MeshStandardMaterial } from "three";
+import { Effects } from "./Effects";
 
 const MODEL = "/models/car-concept.glb";
 const PAINTED = /^Paint 1 Carmine$/;
@@ -115,7 +116,12 @@ export default function CarScene({ angleRef, color, spin, active, compact, onRea
 
       <mesh rotation-x={-Math.PI / 2} position-y={-0.01}>
         <circleGeometry args={[14, 64]} />
-        <meshStandardMaterial color="#0f0919" roughness={0.6} metalness={0.2} />
+        {compact ? (
+          <meshStandardMaterial color="#0f0919" roughness={0.6} metalness={0.2} />
+        ) : (
+          // A wet-look floor mirrors the car and the neon rings.
+          <MeshReflectorMaterial resolution={1024} blur={[260, 80]} mixBlur={0.9} mixStrength={9} roughness={0.8} color="#0e0a18" metalness={0.55} depthScale={1} mirror={0} />
+        )}
       </mesh>
       {[
         [3.1, "#ff3d9a"],
@@ -123,11 +129,12 @@ export default function CarScene({ angleRef, color, spin, active, compact, onRea
       ].map(([radius, ring]) => (
         <mesh key={radius} rotation-x={-Math.PI / 2} position-y={0.002}>
           <ringGeometry args={[Number(radius), Number(radius) + 0.035, 96]} />
-          <meshBasicMaterial color={String(ring)} toneMapped={false} />
+          <meshBasicMaterial color={new Color(String(ring)).multiplyScalar(2.4)} toneMapped={false} />
         </mesh>
       ))}
 
       <Rig angleRef={angleRef} spin={spin} />
+      {!compact && <Effects />}
     </Canvas>
   );
 }

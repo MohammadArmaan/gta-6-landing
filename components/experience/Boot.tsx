@@ -1,126 +1,111 @@
 "use client";
 
+import { Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pauseMusic, playMusic } from "@/lib/audio";
 import { lockScroll, REPLAY_EVENT } from "@/lib/motion/scroll";
 
-type Stage = "gate" | "loading" | "logo" | "done";
-
-const clips = {
-  loading: { src: "/video/GTA-6-Intro.mp4", label: "Loading screen", cut: Infinity },
-  // The reveal settles on a still frame, so it hands over a little early.
-  logo: { src: "/video/GTA-6-logo-reveal.mp4", label: "Logo reveal", cut: 11 },
-};
-
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SRC = "/video/GTA-6-Intro.mp4";
 
 /**
- * The way in: a start gate (browsers need a click before playing sound), the
- * loading-screen film, then the logo reveal. Every step can be skipped.
+ * The loading-screen film, playing from the moment the page opens. It is server
+ * rendered so it starts before hydration. Browsers only autoplay silently, so
+ * sound is one tap away; asking for sound also starts the soundtrack after.
  */
 export function Boot() {
-  const [stage, setStage] = useState<Stage>("gate");
-  const sound = useRef(true);
+  const [done, setDone] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [progress, setProgress] = useState(0);
   const video = useRef<HTMLVideoElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const wantsSound = useRef(false);
 
   const finish = useCallback(() => {
-    setStage("done");
+    video.current?.pause();
+    setDone(true);
     delete document.documentElement.dataset.booting;
     document.documentElement.dataset.intro = "seen";
-    try {
-      sessionStorage.setItem("intro", "1");
-    } catch {
-      // The gate then shows again on the next visit.
-    }
-    if (sound.current) playMusic();
+    if (wantsSound.current) playMusic();
     lockScroll(false);
-    document.getElementById("leonida")?.focus({ preventScroll: true });
   }, []);
 
-  // Keep keyboard and screen readers inside the boot screen while it is up.
   useEffect(() => {
-    const open = stage !== "done" && document.documentElement.dataset.booting !== undefined;
-    const rest = Array.from(document.body.children).filter((el) => el !== root.current);
-    rest.forEach((el) => el.toggleAttribute("inert", open));
-    return () => rest.forEach((el) => el.removeAttribute("inert"));
-  }, [stage]);
+    if (done) return;
+    const el = video.current;
+    if (!el || document.documentElement.dataset.booting === undefined) return;
+    // The film may have finished before the page became interactive.
+    if (el.ended) {
+      const frame = requestAnimationFrame(finish);
+      return () => cancelAnimationFrame(frame);
+    }
+    el.muted = !wantsSound.current;
+    el.play().catch(() => {
+      el.muted = true;
+      el.play().catch(finish);
+    });
+    // Keep focus and screen readers on the film while it covers the page.
+    const rest = Array.from(document.body.children).filter((n) => n !== root.current);
+    rest.forEach((n) => n.setAttribute("inert", ""));
+    return () => rest.forEach((n) => n.removeAttribute("inert"));
+  }, [done, finish]);
 
   useEffect(() => {
     const replay = () => {
       document.documentElement.dataset.booting = "";
       delete document.documentElement.dataset.intro;
+      wantsSound.current = true;
+      setSound(true);
+      setProgress(0);
       pauseMusic();
       lockScroll(true);
-      setStage(reducedMotion() ? "gate" : "loading");
+      setDone(false);
     };
     window.addEventListener(REPLAY_EVENT, replay);
     return () => window.removeEventListener(REPLAY_EVENT, replay);
   }, []);
 
-  useEffect(() => {
+  const toggleSound = () => {
+    const next = !sound;
+    wantsSound.current = next;
+    setSound(next);
     const el = video.current;
     if (!el) return;
-    el.muted = !sound.current;
-    // If the browser refuses audible playback, fall back to silent playback.
-    el.play().catch(() => {
-      el.muted = true;
-      el.play().catch(() => finish());
-    });
-    root.current?.querySelector<HTMLButtonElement>("[data-skip]")?.focus();
-  }, [stage, finish]);
-
-  const enter = (withSound: boolean) => {
-    sound.current = withSound;
-    if (reducedMotion()) finish();
-    else setStage("loading");
+    el.muted = !next;
+    void el.play();
   };
 
-  const next = () => (stage === "loading" ? setStage("logo") : finish());
-
-  if (stage === "done") return null;
-  const clip = stage === "gate" ? null : clips[stage];
+  if (done) return null;
 
   return (
-    <div ref={root} className="boot" role="dialog" aria-modal="true" aria-label="Welcome to Leonida">
-      {clip ? (
-        <>
-          <video
-            key={clip.src}
-            ref={video}
-            src={clip.src}
-            playsInline
-            preload="auto"
-            aria-label={clip.label}
-            className="absolute inset-0 size-full object-contain landscape:object-cover"
-            onEnded={next}
-            onError={next}
-            onTimeUpdate={(e) => e.currentTarget.currentTime >= clip.cut && next()}
-          />
-          <div className="absolute right-5 bottom-5 flex gap-3">
-            <button type="button" data-skip className="boot-button" onClick={next}>
-              Skip
-            </button>
-            <button type="button" className="boot-button" onClick={finish}>
-              Skip intro
-            </button>
-          </div>
-        </>
-      ) : (
-        <div className="flex flex-col items-center gap-7 px-6 text-center">
-          <p className="font-serif text-xl italic">An unofficial fan experience</p>
-          <p className="neon-text font-display text-[20vw] leading-none uppercase sm:text-[14vw]">Leonida</p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <button type="button" className="neon-button" onClick={() => enter(true)}>
-              ▶ Enter with sound
-            </button>
-            <button type="button" className="boot-button" onClick={() => enter(false)}>
-              Enter muted
-            </button>
-          </div>
-          <p className="max-w-sm text-xs opacity-70">Headphones recommended. Contains flashing imagery and loud audio.</p>
+    <div ref={root} className="boot" role="dialog" aria-modal="true" aria-label="Opening film">
+      <video
+        ref={video}
+        src={SRC}
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        poster="/video/intro-poster.jpg"
+        aria-label="GTA VI loading screen animation"
+        className="absolute inset-0 size-full object-contain landscape:object-cover"
+        onEnded={finish}
+        onError={finish}
+        onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
+      />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgb(7_3_13/0.75))]" />
+      <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 bg-gradient-to-t from-black/80 to-transparent px-5 pt-20 pb-6 sm:px-10">
+        <p className="text-[0.65rem] tracking-[0.35em] uppercase">Entering Leonida · unofficial fan experience</p>
+        <div className="ml-auto flex gap-3">
+          <button type="button" className="boot-button" aria-pressed={sound} onClick={toggleSound}>
+            {sound ? <Volume2 className="size-4" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}
+            {sound ? "Sound is on" : "Turn sound on"}
+          </button>
+          <button type="button" className="boot-button" onClick={finish}>
+            Skip
+          </button>
         </div>
-      )}
+      </div>
+      <div className="neon-rule absolute bottom-0 left-0 h-1 origin-left" style={{ width: "100%", transform: `scaleX(${progress})` }} aria-hidden />
     </div>
   );
 }

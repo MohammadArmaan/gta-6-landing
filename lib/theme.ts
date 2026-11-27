@@ -8,7 +8,7 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
  * Runs in <head> before first paint, so there is no theme flash. It also marks
  * the document as scriptable and decides whether the boot sequence should play.
  */
-export const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var p=localStorage.getItem('${KEY}');var k=p?p==='dark':matchMedia('${DARK_QUERY}').matches;d.classList.toggle('dark',k);d.style.colorScheme=k?'dark':'light';if(sessionStorage.getItem('intro'))d.dataset.intro='seen';else d.dataset.booting=''}catch(e){}})()`;
+export const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var p=localStorage.getItem('${KEY}');var k=p?p==='dark':matchMedia('${DARK_QUERY}').matches;d.classList.toggle('dark',k);d.style.colorScheme=k?'dark':'light';if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.dataset.intro='seen';else d.dataset.booting=''}catch(e){}})()`;
 
 export function getPreference(): ThemePreference {
   try {

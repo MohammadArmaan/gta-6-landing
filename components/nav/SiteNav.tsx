@@ -20,6 +20,7 @@ export function SiteNav({ chapters, previews }: Props) {
   const [hovered, setHovered] = useState<ChapterId | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const progress = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLElement>(null);
 
   // The chapter crossing the middle of the screen is the current one.
   useEffect(() => {
@@ -39,8 +40,15 @@ export function SiteNav({ chapters, previews }: Props) {
   // Written straight to the DOM so scrolling never re-renders React.
   useEffect(() => {
     let frame = 0;
+    let last = window.scrollY;
     const paint = () => {
       frame = 0;
+      const y = window.scrollY;
+      // Tuck the header away while scrolling down so it never sits on the story.
+      if (bar.current && Math.abs(y - last) > 6) {
+        bar.current.dataset.hidden = String(y > last && y > 120);
+        last = y;
+      }
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (progress.current) progress.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
     };
@@ -83,7 +91,10 @@ export function SiteNav({ chapters, previews }: Props) {
         Skip to the story
       </a>
 
-      <header className="fixed inset-x-0 top-0 z-50">
+      <header
+        ref={bar}
+        className="fixed inset-x-0 top-0 z-50 transition-transform duration-500 focus-within:!translate-y-0 data-[hidden=true]:-translate-y-[calc(100%-2px)]"
+      >
         <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background/80 to-transparent" />
         <div ref={progress} className="neon-rule absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0" aria-hidden />
         <div className="relative flex items-center justify-between gap-4 px-4 py-3 sm:px-8 sm:py-5">

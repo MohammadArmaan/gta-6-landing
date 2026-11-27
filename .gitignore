@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# source artwork and full-size originals, kept locally and never deployed
+/design-source/

@@ -1,6 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Download, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { Lightbox } from "@/components/archive/Lightbox";
@@ -36,7 +36,8 @@ export function ArchiveWall() {
           </button>
         ))}
         <button type="button" className="chip border-dashed" aria-pressed={spoilers} onClick={() => update(() => ({ spoilers: !spoilers }))}>
-          {spoilers ? "🙈 Hide spoilers" : "⚠️ Show spoiler albums"}
+          {spoilers ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+          {spoilers ? "Hide spoilers" : "Show spoiler albums"}
         </button>
       </div>
 

@@ -5,6 +5,15 @@
 @custom-variant dark (&:is(.dark *));
 
 /* Sticky cinematic layouts. Keep the query identical to CINE in lib/motion/media.ts. */
+/* Scroll reveals that hold the screen, at any width, when motion is welcome. */
+@custom-variant hold {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(.js *) {
+      @slot;
+    }
+  }
+}
+
 @custom-variant cine {
   @media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
     &:where(.js *) {
@@ -17,7 +26,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
   --font-display: var(--font-anton);
   --font-serif: var(--font-instrument);
   --color-primary-ink: var(--primary-ink);
@@ -269,7 +277,7 @@
     background: #07030d;
     color: #f8eefc;
   }
-  /* Without JavaScript, or after the first visit, there is no gate. */
+  /* Without JavaScript, or with reduced motion, there is no opening film. */
   html:not(.js) .boot,
   html[data-intro="seen"] .boot {
     display: none;

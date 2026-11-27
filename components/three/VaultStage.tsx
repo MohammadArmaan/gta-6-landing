@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock, LockOpen } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { REPLAY_EVENT } from "@/lib/motion/scroll";
@@ -68,11 +69,11 @@ export function VaultStage() {
                       {l.name}
                     </button>
                   ))}
-                  <button type="button" className="boot-button" onClick={() => { setOpen(false); setFocus("all"); }}>🔒 Seal</button>
+                  <button type="button" className="boot-button" onClick={() => { setOpen(false); setFocus("all"); }}><Lock className="size-3.5" aria-hidden /> Seal</button>
                 </div>
               </>
             ) : (
-              <button type="button" className="neon-button pointer-events-auto" onClick={() => setOpen(true)}>🔓 Crack the vault</button>
+              <button type="button" className="neon-button pointer-events-auto" onClick={() => setOpen(true)}><LockOpen className="size-4" aria-hidden /> Crack the vault</button>
             )}
           </div>
         )}

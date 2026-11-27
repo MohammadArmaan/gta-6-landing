@@ -1,6 +1,9 @@
 "use client";
 
-import { ChevronLeft, Download, Smartphone, X } from "lucide-react";
+import {
+  ChevronLeft, Clapperboard, Download, Heart, Image as Photo, Map as MapIcon, MapPin, MessageCircle, Pause, Play,
+  Radio as RadioIcon, Settings, Signal, Smartphone, VenetianMask, X,
+} from "lucide-react";
 import Image from "next/image";
 import { useRef, useState, type ReactNode } from "react";
 import { DevilFace, Menace } from "@/components/cast/DevilFace";
@@ -16,14 +19,14 @@ import { bondMood, clamp, menaceFromHeat, resetStory, update, useExperience } fr
 import { cn } from "@/lib/utils";
 
 const apps = [
-  { id: "messages", name: "Messages", icon: "💬", tint: "from-emerald-400 to-teal-600" },
-  { id: "profiles", name: "Profiles", icon: "😈", tint: "from-violet-500 to-indigo-800" },
-  { id: "bond", name: "Bond", icon: "❤️", tint: "from-pink-400 to-rose-600" },
-  { id: "photos", name: "Photos", icon: "📸", tint: "from-orange-300 to-pink-500" },
-  { id: "music", name: "Radio", icon: "🎵", tint: "from-fuchsia-500 to-purple-800" },
-  { id: "map", name: "Maps", icon: "🗺️", tint: "from-sky-400 to-blue-700" },
-  { id: "missions", name: "Chapters", icon: "🎬", tint: "from-amber-400 to-orange-700" },
-  { id: "settings", name: "Settings", icon: "⚙️", tint: "from-slate-400 to-slate-700" },
+  { id: "messages", name: "Messages", Icon: MessageCircle, tint: "from-emerald-400 to-teal-600" },
+  { id: "profiles", name: "Profiles", Icon: VenetianMask, tint: "from-violet-500 to-indigo-800" },
+  { id: "bond", name: "Bond", Icon: Heart, tint: "from-pink-400 to-rose-600" },
+  { id: "photos", name: "Photos", Icon: Photo, tint: "from-orange-300 to-pink-500" },
+  { id: "music", name: "Radio", Icon: RadioIcon, tint: "from-fuchsia-500 to-purple-800" },
+  { id: "map", name: "Maps", Icon: MapIcon, tint: "from-sky-400 to-blue-700" },
+  { id: "missions", name: "Chapters", Icon: Clapperboard, tint: "from-amber-400 to-orange-700" },
+  { id: "settings", name: "Settings", Icon: Settings, tint: "from-slate-400 to-slate-700" },
 ] as const;
 
 type AppId = (typeof apps)[number]["id"];
@@ -195,7 +198,8 @@ function Radio() {
       )}
       <p className="display text-2xl">A GTA 6</p>
       <button type="button" className="neon-button" aria-pressed={playing} onClick={toggleMusic}>
-        {playing ? "❚❚ Pause" : "▶ Play"}
+        {playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
+        {playing ? "Pause" : "Play"}
       </button>
       <label className="w-full text-xs tracking-widest uppercase">
         Volume
@@ -232,7 +236,8 @@ export function Phone() {
           {map && <Image src={map.src} alt={map.alt} width={400} height={548} className="h-auto w-full rounded-xl" />}
           {regions.map((r) => (
             <p key={r.id} className="border-b border-border pb-2 text-sm">
-              📍 <strong>{r.name}</strong> — {r.tagline}
+              <MapPin className="mr-1.5 inline size-4 text-primary-ink" aria-hidden />
+              <strong>{r.name}</strong> — {r.tagline}
             </p>
           ))}
           <button type="button" className="neon-button justify-center" onClick={() => travel("world")}>Explore the state</button>
@@ -279,7 +284,7 @@ export function Phone() {
         <div className="flex h-full flex-col overflow-hidden rounded-[2.2rem] bg-background text-foreground">
           <div className="flex items-center justify-between px-6 pt-3 text-xs">
             <span>Vice City</span>
-            <span aria-hidden>{bondMood(bond).emoji} ▮▮▮</span>
+            <span aria-hidden className="flex items-center gap-1.5">{bondMood(bond).emoji} <Signal className="size-3.5" /></span>
           </div>
           <div className="flex items-center gap-2 px-3 py-2">
             {current ? (
@@ -302,8 +307,8 @@ export function Phone() {
                 {apps.map((a) => (
                   <li key={a.id}>
                     <button type="button" onClick={() => setApp(a.id)} className="group flex w-full cursor-pointer flex-col items-center gap-1.5">
-                      <span className={cn("relative grid size-16 place-items-center rounded-2xl bg-gradient-to-br text-3xl transition-transform group-hover:scale-110", a.tint)}>
-                        <span aria-hidden>{a.icon}</span>
+                      <span className={cn("relative grid size-16 place-items-center rounded-2xl bg-gradient-to-br shadow-lg transition-transform group-hover:scale-110", a.tint)}>
+                        <a.Icon className="size-7 text-white" strokeWidth={1.75} aria-hidden />
                         {a.id === "messages" && unread > 0 && <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-red-600 text-[0.65rem] text-white">{unread}</span>}
                       </span>
                       <span className="text-xs">{a.name}</span>
